@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>화학물질 안전관리</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useMemo, useEffect } = React;
+
+function Icon({ size = 24, color = "currentColor", strokeWidth = 2, style, children, viewBox = "0 0 24 24" }) {
+  return (
+    <svg width={size} height={size} viewBox={viewBox} fill="none" stroke={color}
+      strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" style={style}>
+      {children}
+    </svg>
+  );
+}
+function Search(p) { return <Icon {...p}><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.2" y2="16.2" /></Icon>; }
+function Flame(p) { return <Icon {...p}><path d="M12 2c1 4-3 5-3 9a3 3 0 006 0c0-1.5-1-2-1-3.5 1.5 1 3 3 3 5.5a5 5 0 01-10 0c0-5 3-6 5-11z" /></Icon>; }
+function Skull(p) { return <Icon {...p}><circle cx="12" cy="10" r="7" /><circle cx="9" cy="10" r="1.2" fill={p.color || "currentColor"} /><circle cx="15" cy="10" r="1.2" fill={p.color || "currentColor"} /><path d="M9 17v2M15 17v2M12 17v3" /></Icon>; }
+function ShieldAlert(p) { return <Icon {...p}><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z" /><line x1="12" y1="8" x2="12" y2="13" /><circle cx="12" cy="16.5" r="0.8" fill={p.color || "currentColor"} /></Icon>; }
+function Droplet(p) { return <Icon {...p}><path d="M12 2c4 5 7 8.5 7 12.5A7 7 0 015 14.5C5 10.5 8 7 12 2z" /></Icon>; }
+function Wind(p) { return <Icon {...p}><path d="M3 8h11a3 3 0 100-6" /><path d="M3 13h15a3 3 0 110 6" /><path d="M3 18h7" /></Icon>; }
+function Bookmark(p) { return <Icon {...p}><path d="M6 3h12v18l-6-4-6 4V3z" /></Icon>; }
+function BookmarkCheck(p) { return <Icon {...p}><path d="M6 3h12v18l-6-4-6 4V3z" /><path d="M9.5 10l2 2 3.5-3.5" /></Icon>; }
+function X(p) { return <Icon {...p}><line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" /></Icon>; }
+function Package(p) { return <Icon {...p}><path d="M3 8l9-5 9 5-9 5-9-5z" /><path d="M3 8v9l9 5 9-5V8" /><line x1="12" y1="13" x2="12" y2="22" /></Icon>; }
+function AlertTriangle(p) { return <Icon {...p}><path d="M12 3l10 18H2L12 3z" /><line x1="12" y1="10" x2="12" y2="15" /><circle cx="12" cy="18" r="0.7" fill={p.color || "currentColor"} /></Icon>; }
+function HeartPulse(p) { return <Icon {...p}><path d="M12 21s-7-4.5-9.5-9A5 5 0 0112 6a5 5 0 019.5 6c-2.5 4.5-9.5 9-9.5 9z" /><polyline points="6,12 9,12 10.5,9 13,15 14.5,12 18,12" /></Icon>; }
+function Ban(p) { return <Icon {...p}><circle cx="12" cy="12" r="9" /><line x1="5.5" y1="5.5" x2="18.5" y2="18.5" /></Icon>; }
+function Info(p) { return <Icon {...p}><circle cx="12" cy="12" r="9" /><line x1="12" y1="11" x2="12" y2="16" /><circle cx="12" cy="7.5" r="0.8" fill={p.color || "currentColor"} /></Icon>; }
+function Sparkles(p) { return <Icon {...p}><path d="M12 2l1.5 5L19 9l-5.5 2L12 16l-1.5-5L5 9l5.5-2L12 2z" /><path d="M19 15l0.7 2.3L22 18l-2.3 0.7L19 21l-0.7-2.3L16 18l2.3-0.7L19 15z" /></Icon>; }
+function TestTube2(p) { return <Icon {...p}><path d="M9 2h6M10 3v13a2 2 0 004 0V3" /><path d="M10 12h4" /></Icon>; }
+function CloudFog(p) { return <Icon {...p}><path d="M6 15a4 4 0 010-8 5 5 0 019.6-1.5A4.5 4.5 0 0118 15H6z" /><line x1="4" y1="19" x2="20" y2="19" /><line x1="7" y1="22" x2="17" y2="22" /></Icon>; }
+function Atom(p) { return <Icon {...p}><circle cx="12" cy="12" r="1.5" fill={p.color || "currentColor"} /><ellipse cx="12" cy="12" rx="9" ry="3.5" /><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(120 12 12)" /></Icon>; }
+function Zap(p) { return <Icon {...p}><polygon points="13,2 4,14 11,14 10,22 20,10 13,10" /></Icon>; }
+// ---------------------------------------------------------------------------
+// 카테고리
+// ---------------------------------------------------------------------------
+const CATEGORIES = [
+  { id: "all", label: "전체" },
+  { id: "flammable", label: "인화성" },
+  { id: "corrosive", label: "부식성" },
+  { id: "toxic", label: "독성" },
+  { id: "oxidizer", label: "산화성" },
+  { id: "irritant", label: "자극성" },
+  { id: "gas", label: "가스" },
+  { id: "radioactive", label: "방사성" },
+  { id: "reactive", label: "반응성(물반응 등)" },
+];
+
+const CAT_META = {
+  flammable: { label: "인화성", icon: Flame, bg: "#FFE1C7", fg: "#B45309" },
+  corrosive: { label: "부식성", icon: Droplet, bg: "#FFD3E0", fg: "#B23A63" },
+  toxic: { label: "독성", icon: Skull, bg: "#FFC9C9", fg: "#B3261E" },
+  oxidizer: { label: "산화성", icon: AlertTriangle, bg: "#FFF0B8", fg: "#8A6A00" },
+  irritant: { label: "자극성", icon: Wind, bg: "#D6EFFF", fg: "#2C6E9B" },
+  gas: { label: "가스", icon: CloudFog, bg: "#DCE8FF", fg: "#3A56A8" },
+  radioactive: { label: "방사성", icon: Atom, bg: "#E6DCFF", fg: "#5B3AA8" },
+  reactive: { label: "반응성", icon: Zap, bg: "#FFDDC2", fg: "#9A4B14" },
+};
+
+// ---------------------------------------------------------------------------
+// 화학물질 데이터 (38종) — 일반 안전보건 참고 정보
+// ---------------------------------------------------------------------------
+const CHEMICALS = [
+  { id: "acetone", nameKr: "아세톤", nameEn: "Acetone", cas: "67-64-1", categories: ["flammable", "irritant"],
+    nfpa: { health: 1, flame: 3, reactivity: 0, special: "" },
+    summary: "증발이 매우 빨라 밀폐공간에 증기가 쉽게 쌓이는 대표적인 인화성 용제예요.",
+    storage: ["인화성물질 캐비닛, 환기가 되는 서늘한 곳", "산화제와 떨어뜨려 보관"],
+    handling: ["후드 안에서 사용하기", "정전기 방지를 위해 접지된 용기 사용"],
+    ppe: ["보안경", "니트릴 장갑", "환기 부족 시 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동", "눈 접촉: 15분 이상 흐르는 물로 세척"],
+    incompatible: ["강산화제", "농축 질산·황산 혼합물"] },
+
+  { id: "toluene", nameKr: "톨루엔", nameEn: "Toluene", cas: "108-88-3", categories: ["flammable", "toxic"],
+    nfpa: { health: 2, flame: 3, reactivity: 0, special: "" },
+    summary: "반복 노출 시 신경계에 영향을 줄 수 있는 인화성 방향족 용제예요.",
+    storage: ["인화성 캐비닛에 밀폐 보관", "점화원과 거리 두기"],
+    handling: ["환기 충분한 곳에서 취급", "정전기 방지 접지"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동", "피부 접촉: 오염 의복 제거 후 세척"],
+    incompatible: ["강산화제", "강산"] },
+
+  { id: "xylene", nameKr: "자일렌", nameEn: "Xylene", cas: "1330-20-7", categories: ["flammable", "irritant"],
+    nfpa: { health: 2, flame: 3, reactivity: 0, special: "" },
+    summary: "도료·접착제에 흔히 쓰이는 인화성 용제로 증기 흡입 시 두통을 유발할 수 있어요.",
+    storage: ["인화성 캐비닛, 서늘하고 환기되는 곳"],
+    handling: ["후드 내 사용", "밀폐공간 작업 금지"],
+    ppe: ["보안경", "니트릴 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동, 어지러움 지속 시 진료"],
+    incompatible: ["강산화제"] },
+
+  { id: "methanol", nameKr: "메탄올", nameEn: "Methanol", cas: "67-56-1", categories: ["flammable", "toxic"],
+    nfpa: { health: 1, flame: 3, reactivity: 0, special: "" },
+    summary: "소량 섭취로도 실명·사망 위험이 있는 독성 인화성 알코올이에요.",
+    storage: ["인화성 캐비닛에 밀폐 보관", "다른 알코올과 헷갈리지 않게 라벨링"],
+    handling: ["후드 내 취급", "음용수 용기에 절대 소분 금지"],
+    ppe: ["보안경", "니트릴 장갑", "유기가스 방독마스크"],
+    firstAid: ["섭취: 즉시 응급실 이송 (해독 시급)"],
+    incompatible: ["강산화제", "강산"] },
+
+  { id: "ethanol", nameKr: "에탄올", nameEn: "Ethanol", cas: "64-17-5", categories: ["flammable"],
+    nfpa: { health: 0, flame: 3, reactivity: 0, special: "" },
+    summary: "소독용으로도 널리 쓰이지만 증기가 쉽게 인화되는 물질이에요.",
+    storage: ["인화성 캐비닛, 점화원과 이격"],
+    handling: ["다량 사용 시 환기 확보"],
+    ppe: ["보안경", "니트릴 장갑"],
+    firstAid: ["눈 접촉: 물로 세척"],
+    incompatible: ["강산화제"] },
+
+  { id: "ipa", nameKr: "이소프로필알코올", nameEn: "Isopropyl alcohol", cas: "67-63-0", categories: ["flammable", "irritant"],
+    nfpa: { health: 1, flame: 3, reactivity: 0, special: "" },
+    summary: "세정용으로 흔히 쓰이는 인화성 알코올로 눈·피부를 자극할 수 있어요.",
+    storage: ["인화성 캐비닛에 밀폐 보관"],
+    handling: ["환기되는 곳에서 사용"],
+    ppe: ["보안경", "니트릴 장갑"],
+    firstAid: ["눈 접촉: 15분 이상 세척"],
+    incompatible: ["강산화제"] },
+
+  { id: "diethyl-ether", nameKr: "에틸에테르", nameEn: "Diethyl ether", cas: "60-29-7", categories: ["flammable"],
+    nfpa: { health: 2, flame: 4, reactivity: 1, special: "" },
+    summary: "인화점이 매우 낮고 공기 중에서 폭발성 과산화물을 만들 수 있는 고위험 용제예요.",
+    storage: ["차광, 서늘한 곳, 개봉 후 유효기간 관리(과산화물 생성 주의)"],
+    handling: ["점화원에서 멀리, 절대 밀폐공간에서 사용 금지"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동"],
+    incompatible: ["산화제", "점화원 전반"] },
+
+  { id: "hexane", nameKr: "헥산", nameEn: "n-Hexane", cas: "110-54-3", categories: ["flammable", "toxic"],
+    nfpa: { health: 1, flame: 3, reactivity: 0, special: "" },
+    summary: "반복 흡입 시 말초신경에 영향을 줄 수 있는 인화성 탄화수소 용제예요.",
+    storage: ["인화성 캐비닛에 보관"],
+    handling: ["후드 내 사용, 장기 노출 최소화"],
+    ppe: ["보안경", "니트릴 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["강산화제"] },
+
+  { id: "benzene", nameKr: "벤젠", nameEn: "Benzene", cas: "71-43-2", categories: ["flammable", "toxic"],
+    nfpa: { health: 2, flame: 3, reactivity: 0, special: "" },
+    summary: "발암성이 확인된 인화성 물질로 가능하면 저독성 대체 용제로 바꾸는 게 좋아요.",
+    storage: ["인화성 캐비닛에 밀폐 보관"],
+    handling: ["밀폐계 또는 후드 내에서만 취급"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동 후 병원 이송"],
+    incompatible: ["강산화제", "강산"] },
+
+  { id: "sulfuric-acid", nameKr: "황산", nameEn: "Sulfuric acid", cas: "7664-93-9", categories: ["corrosive", "oxidizer"],
+    nfpa: { health: 3, flame: 0, reactivity: 2, special: "W" },
+    summary: "피부·눈에 심각한 화학적 화상을 일으키고 물과 만나면 격렬히 반응해요.",
+    storage: ["내산성 캐비닛, 물과 분리 보관"],
+    handling: ["희석 시 반드시 산을 물에 천천히 넣기 (역순 금지)"],
+    ppe: ["안면보호구", "내산 장갑", "내산 앞치마"],
+    firstAid: ["피부 접촉: 즉시 20분 이상 물로 세척, 의복 제거"],
+    incompatible: ["물", "금속류", "유기물"] },
+
+  { id: "hydrochloric-acid", nameKr: "염산", nameEn: "Hydrochloric acid", cas: "7647-01-0", categories: ["corrosive", "toxic"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "부식성이 강한 산으로 자극성 증기를 방출하고 금속을 부식시켜요.",
+    storage: ["내산 캐비닛에 밀폐 보관, 환기 확보"],
+    handling: ["후드 내에서 개봉 및 취급"],
+    ppe: ["화학보안경", "내산 장갑"],
+    firstAid: ["피부/눈 접촉: 15~20분 물로 세척"],
+    incompatible: ["시안화물", "산화제", "금속류"] },
+
+  { id: "nitric-acid", nameKr: "질산", nameEn: "Nitric acid", cas: "7697-37-2", categories: ["corrosive", "oxidizer"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "OX" },
+    summary: "강산이면서 강산화제라 유기물과 접촉하면 발화 위험이 있어요.",
+    storage: ["내산 캐비닛, 가연물과 철저히 격리"],
+    handling: ["후드 내에서 취급, 유기용제와 동시 사용 금지"],
+    ppe: ["안면보호구", "내산 장갑", "내산 앞치마"],
+    firstAid: ["피부 접촉: 즉시 다량의 물로 세척"],
+    incompatible: ["유기물", "금속분말", "환원제"] },
+
+  { id: "phosphoric-acid", nameKr: "인산", nameEn: "Phosphoric acid", cas: "7664-38-2", categories: ["corrosive"],
+    nfpa: { health: 2, flame: 0, reactivity: 0, special: "" },
+    summary: "황산·염산보다는 순하지만 고농도에서는 피부를 자극·부식시킬 수 있어요.",
+    storage: ["내산 캐비닛에 보관"],
+    handling: ["희석 시 산을 물에 넣기"],
+    ppe: ["보안경", "내산 장갑"],
+    firstAid: ["피부 접촉: 물로 세척"],
+    incompatible: ["강염기", "금속류"] },
+
+  { id: "acetic-acid", nameKr: "빙초산(아세트산)", nameEn: "Acetic acid, glacial", cas: "64-19-7", categories: ["corrosive", "flammable"],
+    nfpa: { health: 2, flame: 2, reactivity: 1, special: "" },
+    summary: "고농도에서는 부식성과 인화성을 동시에 지니는 유기산이에요.",
+    storage: ["인화성·부식성 겸용 캐비닛에 보관"],
+    handling: ["후드 내에서 취급, 산을 물에 희석"],
+    ppe: ["화학보안경", "내산 장갑"],
+    firstAid: ["피부/눈 접촉: 15~20분 세척"],
+    incompatible: ["강산화제", "강염기"] },
+
+  { id: "hydrofluoric-acid", nameKr: "불화수소산(불산)", nameEn: "Hydrofluoric acid", cas: "7664-39-3", categories: ["corrosive", "toxic"],
+    nfpa: { health: 4, flame: 0, reactivity: 0, special: "" },
+    summary: "저농도라도 뼈까지 침투해 전신 중독을 일으킬 수 있는 고위험 물질이에요. 전용 해독제가 꼭 필요해요.",
+    storage: ["플라스틱(불소수지) 용기 사용, 유리 용기 금지", "칼슘글루코네이트 젤을 가까이 비치"],
+    handling: ["숙련자만, 2인 1조로 취급", "반드시 후드 내에서"],
+    ppe: ["안면전체보호구", "이중 내화학 장갑", "전용 보호복"],
+    firstAid: ["피부 접촉: 즉시 물 세척 후 칼슘글루코네이트 젤, 무증상이라도 응급실 이송"],
+    incompatible: ["유리·실리카", "암모니아", "금속류"] },
+
+  { id: "perchloric-acid", nameKr: "과염소산", nameEn: "Perchloric acid", cas: "7601-90-3", categories: ["corrosive", "oxidizer"],
+    nfpa: { health: 3, flame: 0, reactivity: 3, special: "OX" },
+    summary: "강력한 산화제로 유기물과 접촉하면 폭발할 수 있어 매우 조심해야 해요.",
+    storage: ["전용 산화제 캐비닛, 유기물과 절대 격리", "전용 흄후드에서만 가열"],
+    handling: ["숙련자만 취급, 사용 전 절차 숙지"],
+    ppe: ["안면보호구", "내산 장갑", "내산 앞치마"],
+    firstAid: ["피부 접촉: 즉시 다량의 물로 세척"],
+    incompatible: ["유기물 전반", "금속분말", "환원제"] },
+
+  { id: "sodium-hydroxide", nameKr: "수산화나트륨", nameEn: "Sodium hydroxide", cas: "1310-73-2", categories: ["corrosive"],
+    nfpa: { health: 3, flame: 0, reactivity: 1, special: "" },
+    summary: "강염기로 피부·눈에 깊은 화학적 화상을 일으키고 흡습성이 강해요.",
+    storage: ["밀폐 용기에 건조한 곳 보관, 산류와 격리"],
+    handling: ["용해 시 발열이 크므로 소량씩 물에 첨가"],
+    ppe: ["화학보안경", "내알칼리 장갑"],
+    firstAid: ["피부/눈 접촉: 즉시 20분 이상 세척"],
+    incompatible: ["강산", "알루미늄·아연 등 양쪽성 금속"] },
+
+  { id: "potassium-hydroxide", nameKr: "수산화칼륨", nameEn: "Potassium hydroxide", cas: "1310-58-3", categories: ["corrosive"],
+    nfpa: { health: 3, flame: 0, reactivity: 1, special: "" },
+    summary: "수산화나트륨과 비슷하게 강한 부식성을 가진 알칼리예요.",
+    storage: ["밀폐 용기, 건조한 곳, 산류와 격리"],
+    handling: ["용해 시 발열 주의"],
+    ppe: ["화학보안경", "내알칼리 장갑"],
+    firstAid: ["피부/눈 접촉: 즉시 물로 세척"],
+    incompatible: ["강산", "양쪽성 금속"] },
+
+  { id: "ammonia", nameKr: "암모니아수", nameEn: "Ammonia solution", cas: "1336-21-6", categories: ["corrosive", "toxic"],
+    nfpa: { health: 3, flame: 1, reactivity: 0, special: "" },
+    summary: "강한 자극성 증기를 내는 부식성 물질로 호흡기를 심하게 자극할 수 있어요.",
+    storage: ["환기되는 곳에 밀폐 보관, 산류와 격리"],
+    handling: ["후드 내에서 개봉, 밀폐공간 작업 금지"],
+    ppe: ["화학보안경", "내화학 장갑", "암모니아용 방독마스크"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동"],
+    incompatible: ["강산", "차아염소산나트륨", "할로겐류"] },
+
+  { id: "hydrogen-peroxide", nameKr: "과산화수소", nameEn: "Hydrogen peroxide", cas: "7722-84-1", categories: ["oxidizer", "corrosive"],
+    nfpa: { health: 2, flame: 0, reactivity: 1, special: "OX" },
+    summary: "강산화제로 고농도에서는 가연물과 만나면 발화 위험이 있어요.",
+    storage: ["차광, 서늘한 곳, 가연물·금속분말과 격리"],
+    handling: ["고농도 제품은 후드에서 취급"],
+    ppe: ["화학보안경", "내산화성 장갑"],
+    firstAid: ["피부/눈 접촉: 15분 이상 물로 세척"],
+    incompatible: ["가연물", "금속 및 금속염", "환원제"] },
+
+  { id: "sodium-hypochlorite", nameKr: "차아염소산나트륨(락스)", nameEn: "Sodium hypochlorite", cas: "7681-52-9", categories: ["corrosive", "oxidizer"],
+    nfpa: { health: 2, flame: 0, reactivity: 1, special: "" },
+    summary: "표백·소독에 쓰이지만 산과 섞이면 유독한 염소가스를 발생시켜요.",
+    storage: ["서늘하고 어두운 곳, 산류와 절대 함께 두지 않기"],
+    handling: ["다른 세제·산성 제품과 절대 혼합 금지"],
+    ppe: ["보안경", "내화학 장갑"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동"],
+    incompatible: ["산류(염소가스 발생)", "암모니아"] },
+
+  { id: "potassium-permanganate", nameKr: "과망간산칼륨", nameEn: "Potassium permanganate", cas: "7722-64-7", categories: ["oxidizer"],
+    nfpa: { health: 1, flame: 0, reactivity: 1, special: "OX" },
+    summary: "짙은 보라색 강산화제로 가연물·글리세린 등과 접촉 시 발화할 수 있어요.",
+    storage: ["가연물과 격리, 서늘하고 건조한 곳"],
+    handling: ["분진 발생 최소화"],
+    ppe: ["보안경", "장갑", "필요시 방진마스크"],
+    firstAid: ["피부 접촉: 물로 세척"],
+    incompatible: ["글리세린", "가연물", "환원제"] },
+
+  { id: "ammonium-nitrate", nameKr: "질산암모늄", nameEn: "Ammonium nitrate", cas: "6484-52-2", categories: ["oxidizer"],
+    nfpa: { health: 1, flame: 0, reactivity: 3, special: "OX" },
+    summary: "비료로도 쓰이는 산화제로 열이나 충격, 가연물과 만나면 위험할 수 있어요.",
+    storage: ["가연물·환원제와 격리, 열원에서 멀리"],
+    handling: ["밀폐공간 대량 보관 지양, 환기 확보"],
+    ppe: ["보안경", "장갑"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["가연물", "환원제", "강산"] },
+
+  { id: "chloroform", nameKr: "클로로포름", nameEn: "Chloroform", cas: "67-66-3", categories: ["toxic"],
+    nfpa: { health: 2, flame: 0, reactivity: 0, special: "" },
+    summary: "발암 가능성이 있는 물질로 빛에 노출되면 유독가스를 만들 수 있어요.",
+    storage: ["차광 용기에 서늘하게, 안정제 함유 여부 확인"],
+    handling: ["반드시 후드 내에서 사용"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동"],
+    incompatible: ["강염기", "금속분말", "산화제"] },
+
+  { id: "dichloromethane", nameKr: "디클로로메탄", nameEn: "Dichloromethane", cas: "75-09-2", categories: ["toxic", "irritant"],
+    nfpa: { health: 2, flame: 0, reactivity: 0, special: "" },
+    summary: "휘발성이 강한 세정용 용제로 장시간 흡입 시 중추신경계에 영향을 줄 수 있어요.",
+    storage: ["서늘한 곳, 밀폐 보관"],
+    handling: ["후드 내 사용, 환기 확보"],
+    ppe: ["보안경", "니트릴 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["강산화제", "알루미늄"] },
+
+  { id: "formaldehyde", nameKr: "포름알데히드", nameEn: "Formaldehyde", cas: "50-00-0", categories: ["toxic", "irritant"],
+    nfpa: { health: 2, flame: 2, reactivity: 0, special: "" },
+    summary: "저농도에서도 눈과 호흡기 점막을 강하게 자극할 수 있는 물질이에요.",
+    storage: ["밀폐 용기, 서늘하고 환기되는 곳"],
+    handling: ["반드시 후드 내에서 사용"],
+    ppe: ["보안경", "니트릴 장갑", "전용 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동, 호흡곤란 시 즉시 진료"],
+    incompatible: ["강산화제", "강산", "강염기"] },
+
+  { id: "phenol", nameKr: "페놀", nameEn: "Phenol", cas: "108-95-2", categories: ["toxic", "corrosive"],
+    nfpa: { health: 3, flame: 2, reactivity: 0, special: "" },
+    summary: "피부에 닿으면 통증 없이 화상을 일으킬 수 있어 접촉 자체를 눈치채기 어려워요.",
+    storage: ["밀폐 용기, 서늘한 곳에 보관"],
+    handling: ["장갑 상태를 자주 확인, 피부 접촉 최소화"],
+    ppe: ["보안경", "내화학 장갑(니트릴 비권장, 전용 장갑 사용)"],
+    firstAid: ["피부 접촉: 다량의 물로 즉시 세척 후 응급실 이송"],
+    incompatible: ["강산화제", "강염기"] },
+
+  { id: "sodium-cyanide", nameKr: "시안화나트륨", nameEn: "Sodium cyanide", cas: "143-33-9", categories: ["toxic"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "극소량으로도 치명적일 수 있는 맹독성 물질로 산과 만나면 유독가스가 발생해요.",
+    storage: ["시건장치가 있는 전용 보관함, 산류와 절대 격리"],
+    handling: ["숙련자만 취급, 2인 1조 원칙"],
+    ppe: ["안면보호구", "이중 장갑", "전용 방독마스크"],
+    firstAid: ["노출 의심 시 즉시 응급실 이송, 지체 금지"],
+    incompatible: ["모든 산류(맹독가스 발생)"] },
+
+  { id: "mercury", nameKr: "수은", nameEn: "Mercury", cas: "7439-97-6", categories: ["toxic"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "상온에서도 서서히 증발하며 신경계에 누적 독성을 나타낼 수 있는 금속이에요.",
+    storage: ["밀폐 용기에 보관, 파손 대비 받침 용기 사용"],
+    handling: ["엎질렀을 때 전용 회수 키트 사용, 청소기 사용 금지"],
+    ppe: ["보안경", "장갑"],
+    firstAid: ["흡입 의심 시 신선한 공기로 이동 후 진료"],
+    incompatible: ["암모니아", "아세틸렌"] },
+
+  { id: "bromine", nameKr: "브롬", nameEn: "Bromine", cas: "7726-95-6", categories: ["toxic", "corrosive"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "적갈색 액체로 증기만으로도 눈과 호흡기에 심한 자극을 줄 수 있어요.",
+    storage: ["내산 캐비닛, 환기되는 곳에 밀폐 보관"],
+    handling: ["반드시 후드 내에서 취급"],
+    ppe: ["안면보호구", "내화학 장갑"],
+    firstAid: ["피부 접촉: 다량의 물로 세척 후 응급실 이송"],
+    incompatible: ["가연물", "암모니아"] },
+
+  { id: "chlorine-gas", nameKr: "염소가스", nameEn: "Chlorine", cas: "7782-50-5", categories: ["toxic", "gas"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "OX" },
+    summary: "황록색의 독성 가스로 소량 흡입만으로도 호흡기에 심각한 손상을 줄 수 있어요.",
+    storage: ["가스 캐비닛에 보관, 가연물과 격리"],
+    handling: ["가스 누출 감지기 설치 권장, 환기 필수"],
+    ppe: ["전용 방독마스크", "안면보호구"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동, 지체 없이 응급실"],
+    incompatible: ["암모니아", "가연물", "수소"] },
+
+  { id: "sulfur-dioxide", nameKr: "이산화황", nameEn: "Sulfur dioxide", cas: "7446-09-5", categories: ["toxic", "gas"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "자극적인 냄새의 유독가스로 고농도에서는 호흡기에 심각한 영향을 줄 수 있어요.",
+    storage: ["가스 캐비닛, 환기되는 곳"],
+    handling: ["후드 또는 환기 시스템 하에서 사용"],
+    ppe: ["전용 방독마스크"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동"],
+    incompatible: ["강산화제"] },
+
+  { id: "carbon-monoxide", nameKr: "일산화탄소", nameEn: "Carbon monoxide", cas: "630-08-0", categories: ["toxic", "gas"],
+    nfpa: { health: 2, flame: 4, reactivity: 0, special: "" },
+    summary: "무색무취라 감지가 어렵고 흡입 시 산소 운반을 방해하는 위험한 가스예요.",
+    storage: ["가스 캐비닛, 가스 누출 경보기 설치"],
+    handling: ["밀폐공간 사용 금지, 환기 필수"],
+    ppe: ["일산화탄소 경보기 상시 착용 권장"],
+    firstAid: ["의심 시 즉시 신선한 공기로 이동 후 응급실"],
+    incompatible: ["산화제", "점화원"] },
+
+  { id: "hydrogen-gas", nameKr: "수소가스", nameEn: "Hydrogen", cas: "1333-74-0", categories: ["flammable", "gas"],
+    nfpa: { health: 0, flame: 4, reactivity: 0, special: "" },
+    summary: "매우 가볍고 폭발 범위가 넓은 인화성 가스로 누출 시 빠르게 확산돼요.",
+    storage: ["전용 가스 캐비닛, 점화원과 철저히 격리"],
+    handling: ["가스 누출 감지기 설치, 정전기 방지"],
+    ppe: ["작업장 환기 확인"],
+    firstAid: ["질식 의심 시 신선한 공기로 이동"],
+    incompatible: ["산화제", "점화원 전반"] },
+
+  { id: "acetylene", nameKr: "아세틸렌", nameEn: "Acetylene", cas: "74-86-2", categories: ["flammable", "gas"],
+    nfpa: { health: 1, flame: 4, reactivity: 3, special: "" },
+    summary: "용접에 쓰이는 인화성 가스로 압력이나 구리와 접촉하면 불안정해질 수 있어요.",
+    storage: ["전용 가스 캐비닛, 세워서 보관, 구리 배관 사용 금지"],
+    handling: ["점화원과 격리, 환기 확보"],
+    ppe: ["용접용 보호구 착용"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["구리·은 등 일부 금속", "산화제"] },
+
+  { id: "propane", nameKr: "프로판(LPG)", nameEn: "Propane", cas: "74-98-6", categories: ["flammable", "gas"],
+    nfpa: { health: 1, flame: 4, reactivity: 0, special: "" },
+    summary: "공기보다 무거워 바닥에 고이기 쉬운 인화성 가스로 환기에 특히 유의해야 해요.",
+    storage: ["옥외 또는 전용 캐비닛, 점화원과 격리"],
+    handling: ["가스 누출 감지기 설치, 하부 환기 확인"],
+    ppe: ["작업장 환기 확인"],
+    firstAid: ["질식 의심 시 신선한 공기로 이동"],
+    incompatible: ["산화제", "점화원"] },
+
+  { id: "carbon-disulfide", nameKr: "이황화탄소", nameEn: "Carbon disulfide", cas: "75-15-0", categories: ["flammable", "toxic"],
+    nfpa: { health: 2, flame: 4, reactivity: 0, special: "" },
+    summary: "인화점이 매우 낮고 신경계에 영향을 줄 수 있는 고위험 용제예요.",
+    storage: ["차광, 서늘한 곳, 점화원과 철저히 격리"],
+    handling: ["후드 내에서만 사용"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동"],
+    incompatible: ["산화제", "점화원"] },
+
+  { id: "pyridine", nameKr: "피리딘", nameEn: "Pyridine", cas: "110-86-1", categories: ["flammable", "toxic"],
+    nfpa: { health: 2, flame: 3, reactivity: 0, special: "" },
+    summary: "독특한 냄새를 가진 인화성 용제로 눈·호흡기를 자극할 수 있어요.",
+    storage: ["인화성 캐비닛에 밀폐 보관"],
+    handling: ["후드 내에서 취급"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["강산화제", "강산"] },
+
+  { id: "ethyl-acetate", nameKr: "에틸아세테이트", nameEn: "Ethyl acetate", cas: "141-78-6", categories: ["flammable", "irritant"],
+    nfpa: { health: 1, flame: 3, reactivity: 0, special: "" },
+    summary: "매니큐어 리무버 등에 쓰이는 인화성 용제로 증기가 눈을 자극할 수 있어요.",
+    storage: ["인화성 캐비닛에 보관"],
+    handling: ["환기되는 곳에서 사용"],
+    ppe: ["보안경", "니트릴 장갑"],
+    firstAid: ["눈 접촉: 물로 세척"],
+    incompatible: ["강산화제"] },
+
+  { id: "acetonitrile", nameKr: "아세토니트릴", nameEn: "Acetonitrile", cas: "75-05-8", categories: ["flammable", "toxic"],
+    nfpa: { health: 2, flame: 3, reactivity: 0, special: "" },
+    summary: "분석용 용제로 흔히 쓰이며 체내에서 대사되며 독성을 나타낼 수 있어요.",
+    storage: ["인화성 캐비닛에 밀폐 보관"],
+    handling: ["후드 내에서 취급"],
+    ppe: ["보안경", "니트릴 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동 후 관찰"],
+    incompatible: ["강산화제", "강산"] },
+
+  { id: "uranium", nameKr: "우라늄", nameEn: "Uranium", cas: "7440-61-1", categories: ["toxic", "radioactive"],
+    nfpa: { health: 3, flame: 1, reactivity: 1, special: "" },
+    summary: "화학적으로는 신장에 독성을 나타내는 중금속이고, 동시에 방사선 피폭 위험이 있어 인가된 시설과 전문 인력만 취급할 수 있어요.",
+    storage: ["방사성물질 관계법령에 따라 인가된 전용 시설에 차폐·시건 보관", "출입 통제 및 재고·선량 기록을 상시 관리"],
+    handling: ["방사선안전관리자의 감독 없이는 취급 금지", "분말 형태는 습기·화기에 민감할 수 있어 별도 절차 준수"],
+    ppe: ["개인선량계 상시 착용", "고성능 필터 마스크", "이중 장갑 및 전신 보호복"],
+    firstAid: ["오염 의심 시 즉시 방사선안전관리자·관계기관에 신고", "피부 접촉: 정해진 제염 절차에 따라 세척 후 선량 평가"],
+    incompatible: ["강산화제", "물(분말 상태)"] },
+
+  { id: "carbon-dioxide", nameKr: "이산화탄소", nameEn: "Carbon dioxide", cas: "124-38-9", categories: ["gas"],
+    nfpa: { health: 1, flame: 0, reactivity: 0, special: "" },
+    summary: "무해해 보이지만 밀폐공간에 다량 채워지면 산소를 밀어내 질식을 일으킬 수 있어요.",
+    storage: ["환기되는 곳, 고압가스는 전용 캐비닛에 세워서 보관"],
+    handling: ["밀폐공간 사용 전 산소농도 측정"],
+    ppe: ["밀폐공간 작업 시 산소농도계 휴대"],
+    firstAid: ["질식 의심 시 즉시 신선한 공기로 이동"],
+    incompatible: ["강염기(반응성 낮음, 압력용기 취급 주의)"] },
+
+  { id: "nitrogen-gas", nameKr: "질소가스", nameEn: "Nitrogen", cas: "7727-37-9", categories: ["gas"],
+    nfpa: { health: 1, flame: 0, reactivity: 0, special: "" },
+    summary: "불활성 기체지만 밀폐공간에 채워지면 산소를 대체해 질식 위험을 만들어요.",
+    storage: ["환기되는 곳에 고압용기를 세워서 보관"],
+    handling: ["밀폐공간 진입 전 산소농도 확인"],
+    ppe: ["산소농도계 휴대"],
+    firstAid: ["질식 의심 시 즉시 신선한 공기로 이동"],
+    incompatible: ["해당 없음(불활성)"] },
+
+  { id: "oxygen-gas", nameKr: "산소", nameEn: "Oxygen", cas: "7782-44-7", categories: ["oxidizer", "gas"],
+    nfpa: { health: 0, flame: 0, reactivity: 0, special: "OX" },
+    summary: "그 자체로 타지는 않지만 농도가 높아지면 주변 물질의 연소를 크게 촉진해요.",
+    storage: ["가연물·유지류와 격리, 전용 캐비닛에 보관"],
+    handling: ["오일·그리스가 묻은 장비와 접촉 금지"],
+    ppe: ["화기 관리 철저"],
+    firstAid: ["해당 없음"],
+    incompatible: ["가연물", "유지류", "점화원"] },
+
+  { id: "nitrous-oxide", nameKr: "아산화질소", nameEn: "Nitrous oxide", cas: "10024-97-2", categories: ["oxidizer", "gas"],
+    nfpa: { health: 1, flame: 0, reactivity: 0, special: "OX" },
+    summary: "마취용으로도 쓰이는 산화성 가스로 가연물의 연소를 촉진할 수 있어요.",
+    storage: ["가연물과 격리, 전용 캐비닛 보관"],
+    handling: ["환기되는 곳에서 사용"],
+    ppe: ["환기 상태 확인"],
+    firstAid: ["과다 흡입 시 신선한 공기로 이동"],
+    incompatible: ["가연물", "오일류"] },
+
+  { id: "fluorine-gas", nameKr: "불소가스", nameEn: "Fluorine", cas: "7782-41-4", categories: ["toxic", "gas", "oxidizer"],
+    nfpa: { health: 4, flame: 0, reactivity: 3, special: "OX" },
+    summary: "반응성이 극도로 높은 유독가스로 거의 모든 물질과 격렬하게 반응할 수 있어요.",
+    storage: ["전용 인가 시설, 니켈·모넬 합금 배관 사용"],
+    handling: ["극소수 숙련자만, 전용 취급 절차 필수"],
+    ppe: ["공기공급식 호흡보호구", "전신 보호복"],
+    firstAid: ["노출 즉시 응급실 이송"],
+    incompatible: ["거의 모든 가연물·금속·물"] },
+
+  { id: "ozone", nameKr: "오존", nameEn: "Ozone", cas: "10028-15-6", categories: ["toxic", "gas", "oxidizer"],
+    nfpa: { health: 3, flame: 0, reactivity: 2, special: "OX" },
+    summary: "살균·탈취에 쓰이지만 흡입 시 폐를 강하게 자극하는 산화성 기체예요.",
+    storage: ["현장 발생기 사용, 별도 저장 지양"],
+    handling: ["사람이 없는 환경에서만 고농도 사용, 환기 후 재입실"],
+    ppe: ["오존 감지기 설치", "필요시 전용 방독마스크"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동, 호흡곤란 시 응급실"],
+    incompatible: ["가연물", "고무·일부 플라스틱"] },
+
+  { id: "hydrogen-cyanide", nameKr: "시안화수소", nameEn: "Hydrogen cyanide", cas: "74-90-8", categories: ["toxic", "gas"],
+    nfpa: { health: 4, flame: 4, reactivity: 2, special: "" },
+    summary: "극소량 흡입만으로도 치명적일 수 있는 맹독성 가스로 매우 각별한 주의가 필요해요.",
+    storage: ["인가된 전용 시설, 가스 누출 감지기 필수"],
+    handling: ["숙련자만, 2인 1조, 사전 비상절차 숙지"],
+    ppe: ["공기공급식 호흡보호구", "전신 보호복"],
+    firstAid: ["노출 즉시 응급실 이송, 지체 절대 금지"],
+    incompatible: ["산류", "산화제"] },
+
+  { id: "phosgene", nameKr: "포스겐", nameEn: "Phosgene", cas: "75-44-5", categories: ["toxic", "gas"],
+    nfpa: { health: 4, flame: 0, reactivity: 0, special: "" },
+    summary: "초기에는 자각 증상이 적지만 지연되어 폐에 심각한 손상을 줄 수 있는 위험한 가스예요.",
+    storage: ["인가된 전용 시설, 가스 누출 감지기 필수"],
+    handling: ["숙련자만, 노출 후 지연 증상 관찰 필수"],
+    ppe: ["공기공급식 호흡보호구"],
+    firstAid: ["노출 의심 시 무증상이라도 즉시 응급실 이송 및 경과 관찰"],
+    incompatible: ["물", "암모니아"] },
+
+  { id: "hydrogen-sulfide", nameKr: "황화수소", nameEn: "Hydrogen sulfide", cas: "7783-06-4", categories: ["toxic", "gas"],
+    nfpa: { health: 4, flame: 4, reactivity: 0, special: "" },
+    summary: "썩은 달걀 냄새로 알려져 있지만 고농도에서는 후각이 마비돼 오히려 위험을 못 느낄 수 있어요.",
+    storage: ["가스 캐비닛, 밀폐공간 저장 지양"],
+    handling: ["가스 감지기 필수, 밀폐공간 진입 전 농도 측정"],
+    ppe: ["공기공급식 호흡보호구"],
+    firstAid: ["즉시 신선한 공기로 이동, 무의식 시 즉시 응급실"],
+    incompatible: ["산화제"] },
+
+  { id: "nitrogen-dioxide", nameKr: "이산화질소", nameEn: "Nitrogen dioxide", cas: "10102-44-0", categories: ["toxic", "gas"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "OX" },
+    summary: "적갈색의 자극적인 가스로 폐 깊숙이 침투해 지연성 손상을 줄 수 있어요.",
+    storage: ["가스 캐비닛, 환기되는 곳"],
+    handling: ["후드 내에서 사용, 밀폐공간 작업 금지"],
+    ppe: ["전용 방독마스크"],
+    firstAid: ["흡입: 즉시 신선한 공기로 이동 후 경과 관찰"],
+    incompatible: ["가연물", "환원제"] },
+
+  { id: "boric-acid", nameKr: "붕산", nameEn: "Boric acid", cas: "10043-35-3", categories: ["irritant"],
+    nfpa: { health: 1, flame: 0, reactivity: 0, special: "" },
+    summary: "비교적 순한 편이지만 반복 노출되면 생식독성 우려가 있어 분진 흡입을 피해야 해요.",
+    storage: ["밀폐 용기에 건조하게 보관"],
+    handling: ["분진 발생 최소화"],
+    ppe: ["보안경", "장갑", "필요시 방진마스크"],
+    firstAid: ["눈 접촉: 물로 세척"],
+    incompatible: ["강산화제"] },
+
+  { id: "oxalic-acid", nameKr: "옥살산", nameEn: "Oxalic acid", cas: "144-62-7", categories: ["toxic", "corrosive"],
+    nfpa: { health: 2, flame: 1, reactivity: 0, special: "" },
+    summary: "녹 제거 등에 쓰이는 유기산으로 섭취 시 신장에 손상을 줄 수 있어요.",
+    storage: ["밀폐 용기, 산화제와 격리"],
+    handling: ["분진·용액 취급 시 장갑 착용"],
+    ppe: ["보안경", "내산 장갑"],
+    firstAid: ["피부/눈 접촉: 물로 세척"],
+    incompatible: ["강산화제", "차아염소산염"] },
+
+  { id: "sodium-carbonate", nameKr: "탄산나트륨(소다회)", nameEn: "Sodium carbonate", cas: "497-19-8", categories: ["irritant"],
+    nfpa: { health: 2, flame: 0, reactivity: 0, special: "" },
+    summary: "약한 알칼리성 분말로 고농도 분진이나 용액은 눈과 피부를 자극할 수 있어요.",
+    storage: ["밀폐 용기, 건조한 곳"],
+    handling: ["분진 발생 최소화"],
+    ppe: ["보안경", "장갑"],
+    firstAid: ["눈 접촉: 물로 세척"],
+    incompatible: ["강산"] },
+
+  { id: "iodine", nameKr: "요오드", nameEn: "Iodine", cas: "7553-56-2", categories: ["toxic", "irritant"],
+    nfpa: { health: 2, flame: 0, reactivity: 1, special: "" },
+    summary: "소독약 원료로도 쓰이지만 증기가 눈과 호흡기를 자극할 수 있는 물질이에요.",
+    storage: ["밀폐 용기에 서늘하게 보관 (승화 주의)"],
+    handling: ["환기되는 곳에서 취급"],
+    ppe: ["보안경", "장갑"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["암모니아", "금속분말"] },
+
+  { id: "sulfur", nameKr: "황(유황)", nameEn: "Sulfur", cas: "7704-34-9", categories: ["flammable"],
+    nfpa: { health: 1, flame: 1, reactivity: 0, special: "" },
+    summary: "덩어리 상태는 비교적 안전하지만 분진 형태는 공기 중에서 폭발성을 가질 수 있어요.",
+    storage: ["점화원과 격리, 서늘한 곳"],
+    handling: ["분진 비산 최소화, 정전기 방지"],
+    ppe: ["보안경", "방진마스크"],
+    firstAid: ["눈 접촉: 물로 세척"],
+    incompatible: ["산화제", "금속분말"] },
+
+  { id: "red-phosphorus", nameKr: "적린", nameEn: "Red phosphorus", cas: "7723-14-0", categories: ["flammable"],
+    nfpa: { health: 1, flame: 2, reactivity: 1, special: "" },
+    summary: "백린보다는 안정적이지만 마찰이나 충격, 고온에서 발화할 수 있는 가연성 고체예요.",
+    storage: ["서늘하고 건조한 곳, 산화제와 격리"],
+    handling: ["마찰·충격 최소화"],
+    ppe: ["보안경", "장갑"],
+    firstAid: ["피부 접촉: 물로 세척"],
+    incompatible: ["산화제", "염소산염류"] },
+
+  { id: "white-phosphorus", nameKr: "백린", nameEn: "White phosphorus", cas: "12185-10-3", categories: ["toxic", "flammable", "reactive"],
+    nfpa: { health: 3, flame: 4, reactivity: 2, special: "W" },
+    summary: "공기 중에서 스스로 발화하는 자연발화성 물질로 반드시 물속에서 보관해야 해요.",
+    storage: ["물속에 잠긴 상태로 밀폐 보관, 공기 노출 절대 금지"],
+    handling: ["숙련자만, 물 밖 노출 시간 최소화"],
+    ppe: ["안면보호구", "내화학 장갑", "전신 보호복"],
+    firstAid: ["화상 시 물로 계속 세척하며 즉시 응급실 이송"],
+    incompatible: ["공기(자연발화)", "산화제"] },
+
+  { id: "sodium-metal", nameKr: "나트륨(금속나트륨)", nameEn: "Sodium metal", cas: "7440-23-5", categories: ["reactive", "flammable"],
+    nfpa: { health: 3, flame: 3, reactivity: 2, special: "W" },
+    summary: "물과 격렬하게 반응해 수소가스와 열을 발생시키는 대표적인 물반응성 금속이에요.",
+    storage: ["미네랄 오일 등에 담가 공기·수분 차단 보관"],
+    handling: ["물 접촉 절대 금지, 절단 시 건조한 도구 사용"],
+    ppe: ["안면보호구", "내화학 장갑"],
+    firstAid: ["피부 접촉: 오일 제거 후 물로 세척, 화상 시 응급실"],
+    incompatible: ["물", "할로겐화합물", "이산화탄소 소화기 사용 금지"] },
+
+  { id: "potassium-metal", nameKr: "칼륨(금속칼륨)", nameEn: "Potassium metal", cas: "7440-09-7", categories: ["reactive", "flammable"],
+    nfpa: { health: 3, flame: 3, reactivity: 3, special: "W" },
+    summary: "나트륨보다도 반응성이 커서 물과 접촉하면 발화까지 이어질 수 있는 위험한 금속이에요.",
+    storage: ["미네랄 오일에 담가 보관, 산화막(과산화물) 생성 여부 주기적 확인"],
+    handling: ["물 접촉 절대 금지, 숙련자만 취급"],
+    ppe: ["안면보호구", "내화학 장갑"],
+    firstAid: ["피부 접촉: 오일 제거 후 물로 세척, 화상 시 응급실"],
+    incompatible: ["물", "할로겐화합물"] },
+
+  { id: "lithium-metal", nameKr: "리튬(금속리튬)", nameEn: "Lithium metal", cas: "7439-93-2", categories: ["reactive", "flammable"],
+    nfpa: { health: 3, flame: 2, reactivity: 2, special: "W" },
+    summary: "가벼운 금속으로 배터리에 흔히 쓰이지만 물과 반응하고 화재 시 일반 소화기로 끄기 어려워요.",
+    storage: ["건조한 불활성 분위기 또는 오일 속에 보관"],
+    handling: ["수분 접촉 최소화"],
+    ppe: ["보안경", "내화학 장갑"],
+    firstAid: ["피부 접촉: 물로 세척"],
+    incompatible: ["물", "일반 분말 소화기(전용 금속화재 소화제 사용)"] },
+
+  { id: "magnesium-powder", nameKr: "마그네슘 분말", nameEn: "Magnesium powder", cas: "7439-95-4", categories: ["reactive", "flammable"],
+    nfpa: { health: 1, flame: 3, reactivity: 1, special: "W" },
+    summary: "분말 상태에서는 쉽게 발화하고 한번 불이 붙으면 물로 끄기 어려운 금속 분진이에요.",
+    storage: ["건조한 곳, 점화원과 격리"],
+    handling: ["분진 비산 최소화, 정전기 방지"],
+    ppe: ["보안경", "방진마스크"],
+    firstAid: ["눈 접촉: 물로 세척"],
+    incompatible: ["물(금속화재)", "산화제", "이산화탄소 소화기 사용 금지"] },
+
+  { id: "aluminum-powder", nameKr: "알루미늄 분말", nameEn: "Aluminum powder", cas: "7429-90-5", categories: ["reactive", "flammable"],
+    nfpa: { health: 1, flame: 2, reactivity: 1, special: "" },
+    summary: "덩어리 상태는 안정적이지만 미세 분말은 분진폭발 위험이 있는 금속이에요.",
+    storage: ["건조한 곳, 점화원과 격리"],
+    handling: ["분진 비산 최소화, 정전기 방지"],
+    ppe: ["보안경", "방진마스크"],
+    firstAid: ["눈 접촉: 물로 세척"],
+    incompatible: ["산화제", "강산·강염기(수소가스 발생)"] },
+
+  { id: "calcium-carbide", nameKr: "카바이드(탄화칼슘)", nameEn: "Calcium carbide", cas: "75-20-7", categories: ["reactive", "flammable"],
+    nfpa: { health: 2, flame: 3, reactivity: 3, special: "W" },
+    summary: "물과 만나면 인화성이 매우 높은 아세틸렌 가스를 즉시 발생시키는 물반응성 고체예요.",
+    storage: ["밀폐 용기에 건조하게 보관, 습기 차단"],
+    handling: ["물·습기와 접촉 절대 금지"],
+    ppe: ["보안경", "장갑"],
+    firstAid: ["피부 접촉: 물로 세척"],
+    incompatible: ["물(가연성 가스 발생)", "산화제"] },
+
+  { id: "styrene", nameKr: "스티렌", nameEn: "Styrene", cas: "100-42-5", categories: ["flammable", "toxic"],
+    nfpa: { health: 2, flame: 3, reactivity: 2, special: "" },
+    summary: "플라스틱 원료로 널리 쓰이는 인화성 물질로 장시간 노출 시 신경계에 영향을 줄 수 있어요.",
+    storage: ["서늘한 곳, 중합 방지 안정제 유효기간 확인"],
+    handling: ["후드 내 사용, 열원과 격리"],
+    ppe: ["보안경", "니트릴 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["강산화제", "중합 개시제"] },
+
+  { id: "glutaraldehyde", nameKr: "글루타르알데히드", nameEn: "Glutaraldehyde", cas: "111-30-8", categories: ["toxic", "irritant"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "의료기구 소독에 쓰이는 소독제로 증기가 눈·호흡기·피부를 강하게 자극할 수 있어요.",
+    storage: ["밀폐 용기, 환기되는 곳"],
+    handling: ["반드시 환기 시설 하에서 사용"],
+    ppe: ["보안경", "이중 장갑", "환기 불충분 시 방독마스크"],
+    firstAid: ["피부/눈 접촉: 15분 이상 물로 세척"],
+    incompatible: ["강산화제", "강염기"] },
+
+  { id: "cresol", nameKr: "크레졸", nameEn: "Cresol", cas: "1319-77-3", categories: ["corrosive", "toxic"],
+    nfpa: { health: 3, flame: 2, reactivity: 0, special: "" },
+    summary: "소독제로도 쓰이지만 페놀처럼 피부에 화상을 일으킬 수 있는 부식성 물질이에요.",
+    storage: ["밀폐 용기, 서늘한 곳"],
+    handling: ["피부 접촉 최소화, 장갑 상태 수시 확인"],
+    ppe: ["보안경", "내화학 장갑"],
+    firstAid: ["피부 접촉: 즉시 다량의 물로 세척 후 진료"],
+    incompatible: ["강산화제"] },
+
+  { id: "chlorobenzene", nameKr: "클로로벤젠", nameEn: "Chlorobenzene", cas: "108-90-7", categories: ["flammable", "toxic"],
+    nfpa: { health: 2, flame: 3, reactivity: 0, special: "" },
+    summary: "산업용 용제로 쓰이며 증기 흡입 시 중추신경계에 영향을 줄 수 있어요.",
+    storage: ["인화성 캐비닛에 보관"],
+    handling: ["후드 내에서 취급"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["강산화제"] },
+
+  { id: "nitrobenzene", nameKr: "니트로벤젠", nameEn: "Nitrobenzene", cas: "98-95-3", categories: ["toxic", "flammable"],
+    nfpa: { health: 3, flame: 2, reactivity: 2, special: "" },
+    summary: "피부로도 흡수되어 혈액의 산소운반 능력을 떨어뜨릴 수 있는 독성 물질이에요.",
+    storage: ["밀폐 용기, 서늘한 곳"],
+    handling: ["피부 접촉 최소화, 후드 내 사용"],
+    ppe: ["보안경", "이중 장갑", "유기가스 방독마스크"],
+    firstAid: ["피부 접촉: 즉시 물로 세척 후 병원 이송"],
+    incompatible: ["강산화제", "강산"] },
+
+  { id: "aniline", nameKr: "아닐린", nameEn: "Aniline", cas: "62-53-3", categories: ["toxic"],
+    nfpa: { health: 3, flame: 2, reactivity: 0, special: "" },
+    summary: "피부를 통해 흡수되어 혈액에 영향을 줄 수 있는 독성 방향족 아민이에요.",
+    storage: ["밀폐 용기, 차광 보관"],
+    handling: ["피부 접촉 최소화"],
+    ppe: ["보안경", "이중 장갑"],
+    firstAid: ["피부 접촉: 즉시 물로 세척 후 병원 이송"],
+    incompatible: ["강산화제", "강산"] },
+
+  { id: "dmf", nameKr: "디메틸포름아미드(DMF)", nameEn: "N,N-Dimethylformamide", cas: "68-12-2", categories: ["toxic", "flammable"],
+    nfpa: { health: 2, flame: 2, reactivity: 0, special: "" },
+    summary: "피부로 잘 흡수되는 산업용 용제로 간에 영향을 줄 수 있어 장갑 관리가 중요해요.",
+    storage: ["서늘한 곳, 밀폐 보관"],
+    handling: ["후드 내에서 취급, 장갑 상태 수시 확인"],
+    ppe: ["보안경", "내화학 장갑"],
+    firstAid: ["피부 접촉: 물로 세척"],
+    incompatible: ["강산화제"] },
+
+  { id: "thf", nameKr: "테트라하이드로퓨란(THF)", nameEn: "Tetrahydrofuran", cas: "109-99-9", categories: ["flammable"],
+    nfpa: { health: 2, flame: 3, reactivity: 1, special: "" },
+    summary: "널리 쓰이는 용제지만 공기 중 장기 보관 시 폭발성 과산화물을 만들 수 있어요.",
+    storage: ["차광, 서늘한 곳, 개봉 후 유효기간 관리"],
+    handling: ["점화원과 격리, 후드 내 사용"],
+    ppe: ["보안경", "니트릴 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["강산화제"] },
+
+  { id: "diethylamine", nameKr: "디에틸아민", nameEn: "Diethylamine", cas: "109-89-7", categories: ["flammable", "corrosive"],
+    nfpa: { health: 3, flame: 3, reactivity: 0, special: "" },
+    summary: "강한 자극취를 가진 인화성 아민으로 눈·피부에 부식성 손상을 줄 수 있어요.",
+    storage: ["인화성 캐비닛에 밀폐 보관"],
+    handling: ["후드 내에서 취급"],
+    ppe: ["화학보안경", "내화학 장갑"],
+    firstAid: ["피부/눈 접촉: 다량의 물로 세척"],
+    incompatible: ["강산화제", "강산"] },
+
+  { id: "triethylamine", nameKr: "트리에틸아민", nameEn: "Triethylamine", cas: "121-44-8", categories: ["flammable", "corrosive"],
+    nfpa: { health: 3, flame: 3, reactivity: 0, special: "" },
+    summary: "생선 비린내와 비슷한 냄새의 인화성 아민으로 눈과 호흡기를 강하게 자극해요.",
+    storage: ["인화성 캐비닛에 밀폐 보관"],
+    handling: ["후드 내에서 취급"],
+    ppe: ["화학보안경", "내화학 장갑"],
+    firstAid: ["피부/눈 접촉: 다량의 물로 세척"],
+    incompatible: ["강산화제", "강산"] },
+
+  { id: "carbon-tetrachloride", nameKr: "사염화탄소", nameEn: "Carbon tetrachloride", cas: "56-23-5", categories: ["toxic"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "과거 소화제로도 쓰였지만 간에 심각한 손상을 줄 수 있어 사용이 크게 제한된 물질이에요.",
+    storage: ["밀폐 용기, 서늘한 곳"],
+    handling: ["가능하면 대체 용제 사용 검토, 후드 내 취급"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동 후 병원 이송"],
+    incompatible: ["금속분말(알루미늄 등)"] },
+
+  { id: "trichloroethylene", nameKr: "트리클로로에틸렌", nameEn: "Trichloroethylene", cas: "79-01-6", categories: ["toxic"],
+    nfpa: { health: 2, flame: 0, reactivity: 0, special: "" },
+    summary: "금속 세정에 쓰이던 용제로 발암 가능성이 있어 취급에 주의가 필요해요.",
+    storage: ["밀폐 용기, 서늘한 곳"],
+    handling: ["후드 내에서 취급"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["강알칼리 금속", "산화제"] },
+
+  { id: "tetrachloroethylene", nameKr: "퍼클로로에틸렌", nameEn: "Tetrachloroethylene", cas: "127-18-4", categories: ["toxic"],
+    nfpa: { health: 2, flame: 0, reactivity: 0, special: "" },
+    summary: "드라이클리닝에 흔히 쓰이는 용제로 장기간 흡입 시 신경계에 영향을 줄 수 있어요.",
+    storage: ["밀폐 용기, 환기되는 곳"],
+    handling: ["환기 확보, 밀폐공간 사용 금지"],
+    ppe: ["보안경", "내화학 장갑", "유기가스 방독마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["강산화제"] },
+
+  { id: "ethylene-oxide", nameKr: "에틸렌옥사이드", nameEn: "Ethylene oxide", cas: "75-21-8", categories: ["flammable", "toxic", "gas"],
+    nfpa: { health: 3, flame: 4, reactivity: 3, special: "" },
+    summary: "의료기구 멸균에 쓰이는 가스로 인화성과 발암 가능성을 동시에 지닌 고위험 물질이에요.",
+    storage: ["전용 인가 시설, 점화원과 철저히 격리"],
+    handling: ["숙련자만, 밀폐형 멸균 장비에서만 사용"],
+    ppe: ["가스 감지기", "전용 방독마스크"],
+    firstAid: ["노출 의심 시 즉시 신선한 공기로 이동 후 병원 이송"],
+    incompatible: ["산", "염기", "금속염화물", "점화원"] },
+
+  { id: "methyl-bromide", nameKr: "브롬화메틸", nameEn: "Methyl bromide", cas: "74-83-9", categories: ["toxic", "gas"],
+    nfpa: { health: 3, flame: 1, reactivity: 0, special: "" },
+    summary: "과거 훈증소독에 쓰이던 무색무취에 가까운 독성 가스로 감지가 어려워 특히 위험해요.",
+    storage: ["전용 인가 시설, 가스 감지기 필수"],
+    handling: ["숙련자만, 밀폐공간 사용 절대 금지"],
+    ppe: ["공기공급식 호흡보호구"],
+    firstAid: ["노출 의심 시 즉시 신선한 공기로 이동 후 병원 이송"],
+    incompatible: ["알루미늄", "마그네슘"] },
+
+  { id: "arsenic-trioxide", nameKr: "삼산화비소", nameEn: "Arsenic trioxide", cas: "1327-53-3", categories: ["toxic"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "예로부터 알려진 맹독성 물질로 소량 노출도 누적되면 심각한 건강 영향을 줄 수 있어요.",
+    storage: ["시건장치가 있는 전용 보관함"],
+    handling: ["숙련자만 취급, 분진 발생 최소화"],
+    ppe: ["안면보호구", "이중 장갑", "방진마스크"],
+    firstAid: ["노출 의심 시 즉시 병원 이송"],
+    incompatible: ["강산", "강산화제"] },
+
+  { id: "cadmium", nameKr: "카드뮴", nameEn: "Cadmium", cas: "7440-43-9", categories: ["toxic"],
+    nfpa: { health: 2, flame: 0, reactivity: 0, special: "" },
+    summary: "배터리·도금 등에 쓰이는 금속으로 체내에 축적되면 신장과 뼈에 영향을 줄 수 있어요.",
+    storage: ["밀폐 용기에 보관"],
+    handling: ["분진·흄 흡입 최소화, 용접·가공 시 환기 필수"],
+    ppe: ["보안경", "장갑", "분진 발생 시 방진마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동"],
+    incompatible: ["강산", "강산화제"] },
+
+  { id: "lead", nameKr: "납", nameEn: "Lead", cas: "7439-92-1", categories: ["toxic"],
+    nfpa: { health: 2, flame: 0, reactivity: 0, special: "" },
+    summary: "축적성 신경독성이 있는 중금속으로 특히 분진·흄 형태의 흡입을 조심해야 해요.",
+    storage: ["밀폐 용기, 작업 구역과 분리 보관"],
+    handling: ["가공·용융 작업 시 국소배기 사용"],
+    ppe: ["보안경", "장갑", "분진·흄 발생 시 방진마스크"],
+    firstAid: ["흡입: 신선한 공기로 이동, 정기 혈중농도 검사 권장"],
+    incompatible: ["강산화제"] },
+
+  { id: "chromium-trioxide", nameKr: "삼산화크롬(크롬산)", nameEn: "Chromium trioxide", cas: "1333-82-0", categories: ["toxic", "oxidizer", "corrosive"],
+    nfpa: { health: 3, flame: 0, reactivity: 1, special: "OX" },
+    summary: "도금 공정 등에 쓰이는 강산화제이자 발암성이 확인된 부식성 물질이에요.",
+    storage: ["가연물·유기물과 철저히 격리, 전용 캐비닛"],
+    handling: ["숙련자만, 후드 내에서 취급"],
+    ppe: ["안면보호구", "내산 장갑"],
+    firstAid: ["피부 접촉: 즉시 다량의 물로 세척 후 병원 이송"],
+    incompatible: ["유기물", "가연물", "환원제"] },
+
+  { id: "nickel", nameKr: "니켈", nameEn: "Nickel", cas: "7440-02-0", categories: ["toxic"],
+    nfpa: { health: 1, flame: 0, reactivity: 0, special: "" },
+    summary: "도금·합금에 흔히 쓰이며 분진 형태로 반복 노출되면 알레르기나 호흡기 문제를 일으킬 수 있어요.",
+    storage: ["밀폐 용기에 보관"],
+    handling: ["분진 발생 최소화"],
+    ppe: ["보안경", "장갑", "필요시 방진마스크"],
+    firstAid: ["피부 접촉: 물로 세척"],
+    incompatible: ["강산"] },
+
+  { id: "cobalt-60", nameKr: "코발트-60", nameEn: "Cobalt-60", cas: "10198-40-0", categories: ["radioactive"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "의료·산업용 방사선원으로 널리 쓰이는 감마선 방출 동위원소로, 반드시 인가 시설에서 차폐 보관해야 해요.",
+    storage: ["납 등 전용 차폐 용기에 밀봉 보관, 접근 통제"],
+    handling: ["방사선안전관리자 감독 하에서만 취급, 원격조작기 사용"],
+    ppe: ["개인선량계", "필요시 원격 취급 장비"],
+    firstAid: ["피폭 의심 시 즉시 방사선안전관리자·관계기관에 신고"],
+    incompatible: ["해당 없음(물리적 차폐가 핵심)"] },
+
+  { id: "cesium-137", nameKr: "세슘-137", nameEn: "Cesium-137", cas: "10045-97-3", categories: ["radioactive"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "계측기 교정 등에 쓰이는 감마선원으로 밀봉선원 형태로 엄격히 관리돼요.",
+    storage: ["전용 차폐 용기, 시건장치가 있는 인가 시설"],
+    handling: ["방사선안전관리자 감독 하에서만 취급"],
+    ppe: ["개인선량계"],
+    firstAid: ["피폭 의심 시 즉시 방사선안전관리자·관계기관에 신고"],
+    incompatible: ["해당 없음(물리적 차폐가 핵심)"] },
+
+  { id: "iodine-131", nameKr: "요오드-131", nameEn: "Iodine-131", cas: "10043-66-0", categories: ["radioactive", "toxic"],
+    nfpa: { health: 3, flame: 0, reactivity: 0, special: "" },
+    summary: "갑상선 치료·진단에 쓰이는 방사성 동위원소로 체내에 흡수되면 갑상선에 집적될 수 있어요.",
+    storage: ["전용 인가 시설, 차폐 및 환기 관리"],
+    handling: ["의료방사선안전관리자 감독 하에서만 취급"],
+    ppe: ["개인선량계", "장갑", "필요시 요오드화칼륨 예방 조치(전문가 지시에 따름)"],
+    firstAid: ["오염 의심 시 즉시 의료방사선안전관리자에게 신고"],
+    incompatible: ["해당 없음(물리적 차폐가 핵심)"] },
+
+  { id: "radon", nameKr: "라돈", nameEn: "Radon", cas: "10043-92-2", categories: ["radioactive", "gas"],
+    nfpa: { health: 2, flame: 0, reactivity: 0, special: "" },
+    summary: "토양·건축자재에서 자연적으로 발생할 수 있는 무색무취의 방사성 기체로 실내 환기가 중요해요.",
+    storage: ["해당 없음(자연 발생 가스, 실내 축적 방지가 핵심)"],
+    handling: ["주기적 라돈 농도 측정, 환기 개선"],
+    ppe: ["고농도 지역 작업 시 전용 호흡보호구"],
+    firstAid: ["급성 노출 상황은 드묾, 장기 고농도 노출 시 전문가 상담"],
+    incompatible: ["해당 없음"] },
+];
+
+// ---------------------------------------------------------------------------
+// 귀여운 위험도 배지 (NFPA 704 다이아몬드를 파스텔로 재해석)
+// ---------------------------------------------------------------------------
+function HazardBadge({ nfpa, size = 60 }) {
+  const cell = size / 2;
+  const Quad = ({ bg, fg, value, rotate }) => (
+    <div
+      style={{
+        width: cell, height: cell, background: bg, color: fg,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        fontFamily: "'Baloo 2', sans-serif", fontWeight: 700,
+        fontSize: cell * 0.44, transform: `rotate(${rotate}deg)`,
+      }}
+    >
+      {value}
+    </div>
+  );
+  return (
+    <div
+      style={{
+        width: size, height: size, transform: "rotate(45deg)",
+        display: "grid", gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr 1fr",
+        borderRadius: 14, overflow: "hidden",
+        border: "3px solid #FFFFFF",
+        boxShadow: "0 3px 10px rgba(178,58,99,0.18)",
+        flexShrink: 0,
+      }}
+    >
+      <Quad bg="#FFB3C1" fg="#8A1F3D" value={nfpa.health} rotate={-45} />
+      <Quad bg="#FFE29A" fg="#8A6A00" value={nfpa.reactivity} rotate={-45} />
+      <Quad bg="#A8DDFF" fg="#1B4E75" value={nfpa.flame} rotate={-45} />
+      <Quad bg="#EAFBEA" fg="#3A6B3A" value={nfpa.special || "·"} rotate={-45} />
+    </div>
+  );
+}
+
+function CategoryBadge({ catId }) {
+  const meta = CAT_META[catId];
+  if (!meta) return null;
+  const Icon = meta.icon;
+  return (
+    <span
+      style={{
+        display: "inline-flex", alignItems: "center", gap: 4,
+        padding: "4px 10px 4px 7px", borderRadius: 999,
+        background: meta.bg, color: meta.fg,
+        fontSize: 12, fontWeight: 700,
+      }}
+    >
+      <Icon size={12} strokeWidth={2.5} />
+      {meta.label}
+    </span>
+  );
+}
+
+function FlaskMascot({ size = 40, mood = "happy" }) {
+  // mood: "happy" | "calm" | "careful" | "worried"
+  const faces = {
+    happy:   { eye: 2.6, brow: 0,   mouth: "M 18 32 Q 24 37 30 32", cheeks: true,  sweat: false },
+    calm:    { eye: 2.3, brow: 0,   mouth: "M 19 33 Q 24 35.5 29 33", cheeks: true,  sweat: false },
+    careful: { eye: 2.3, brow: -2,  mouth: "M 19.5 33.5 L 28.5 33.5", cheeks: false, sweat: false },
+    worried: { eye: 2.1, brow: -4,  mouth: "M 19 34.5 Q 24 31 29 34.5", cheeks: false, sweat: true },
+  };
+  const f = faces[mood] || faces.happy;
+  return (
+    <div style={{ animation: mood === "worried" ? "shake 0.5s ease-in-out infinite" : "bob 2.6s ease-in-out infinite" }}>
+      <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+        <path d="M20 6h8v10.5l9.5 17a5 5 0 01-4.4 7.5H14.9a5 5 0 01-4.4-7.5l9.5-17V6z"
+          fill="#FFFFFF" stroke="#B23A63" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M15.5 27.5h17" stroke="#B23A63" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="18.5" y="4" width="11" height="3.4" rx="1.7" fill="#B23A63" />
+
+        {/* 액체 색은 기분에 따라 살짝 변화 */}
+        <path d="M17.2 29.2h13.6l3.4 6.2a3 3 0 01-2.6 4.5H16.4a3 3 0 01-2.6-4.5l3.4-6.2z"
+          fill={mood === "worried" ? "#FFD3D3" : mood === "careful" ? "#FFE9C2" : "#DFF3FF"} opacity="0.9" />
+
+        {/* 눈썹 */}
+        <path d={`M 18.5 ${29 + f.brow} l 3 ${f.brow < 0 ? -1 : 0}`} stroke="#B23A63" strokeWidth="1.6" strokeLinecap="round" />
+        <path d={`M 29.5 ${29 + f.brow} l -3 ${f.brow < 0 ? -1 : 0}`} stroke="#B23A63" strokeWidth="1.6" strokeLinecap="round" />
+
+        {/* 눈 */}
+        <circle cx="20.5" cy="31.5" r={f.eye} fill="#4A3F55" />
+        <circle cx="27.5" cy="31.5" r={f.eye} fill="#4A3F55" />
+        <circle cx="21.1" cy="30.9" r="0.6" fill="#FFFFFF" />
+        <circle cx="28.1" cy="30.9" r="0.6" fill="#FFFFFF" />
+
+        {/* 볼터치 */}
+        {f.cheeks && (
+          <>
+            <circle cx="17.3" cy="33.5" r="1.6" fill="#FFB3C1" opacity="0.8" />
+            <circle cx="30.7" cy="33.5" r="1.6" fill="#FFB3C1" opacity="0.8" />
+          </>
+        )}
+
+        {/* 입 */}
+        <path d={f.mouth} stroke="#B23A63" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+
+        {/* 식은땀 */}
+        {f.sweat && (
+          <path d="M32 26.5c0 1.4-1.1 2.4-2.2 2.4s-2.2-1-2.2-2.4c0-1.4 2.2-4 2.2-4s2.2 2.6 2.2 4z"
+            fill="#A8DDFF" stroke="#5EA8DD" strokeWidth="0.6" />
+        )}
+      </svg>
+    </div>
+  );
+}
+
+// 위험도(health)에 따라 마스코트 기분과 한마디를 정해줘요
+function getMood(nfpaHealth) {
+  if (nfpaHealth >= 3) return "worried";
+  if (nfpaHealth === 2) return "careful";
+  if (nfpaHealth === 1) return "calm";
+  return "happy";
+}
+
+function getMascotLine(chemical) {
+  const h = chemical.nfpa.health;
+  if (h >= 3) return "위험도가 높아요! 보호구를 꼭 챙기고 절차대로 취급해주세요.";
+  if (h === 2) return "주의가 필요한 물질이에요. 보관·취급 수칙을 확인해주세요.";
+  if (h === 1) return "비교적 위험도는 낮지만 기본 안전수칙은 꼭 지켜주세요.";
+  return "위험도가 낮은 편이에요. 그래도 안전수칙은 챙겨주세요!";
+}
+
+// ---------------------------------------------------------------------------
+// 메인 앱
+// ---------------------------------------------------------------------------
+function ChemicalSafetyApp() {
+  const [query, setQuery] = useState("");
+  const [activeCat, setActiveCat] = useState("all");
+  const [selected, setSelected] = useState(null);
+  const [bookmarks, setBookmarks] = useState(new Set());
+  const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const result = await window.storage.get("chem-bookmarks");
+        if (result && result.value) setBookmarks(new Set(JSON.parse(result.value)));
+      } catch (e) {}
+    })();
+  }, []);
+
+  const toggleBookmark = (id) => {
+    setBookmarks((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      window.storage.set("chem-bookmarks", JSON.stringify(Array.from(next)), false).catch(() => {});
+      return next;
+    });
+  };
+
+  const filtered = useMemo(() => {
+    return CHEMICALS.filter((c) => {
+      if (showBookmarksOnly && !bookmarks.has(c.id)) return false;
+      if (activeCat !== "all" && !c.categories.includes(activeCat)) return false;
+      if (query.trim()) {
+        const q = query.trim().toLowerCase();
+        if (!`${c.nameKr} ${c.nameEn} ${c.cas}`.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+  }, [query, activeCat, bookmarks, showBookmarksOnly]);
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#FBF6FF", color: "#4A3F55", fontFamily: "'Quicksand', sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Quicksand:wght@500;600;700&display=swap');
+        * { box-sizing: border-box; }
+        @keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+        @keyframes shake { 0%,100% { transform: translateX(0) rotate(-2deg); } 25% { transform: translateX(-2px) rotate(2deg); } 75% { transform: translateX(2px) rotate(-2deg); } }
+        @keyframes pop { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: #E3D6F5; border-radius: 8px; }
+        .chem-card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+        .chem-card:hover { transform: translateY(-4px) scale(1.015); box-shadow: 0 14px 26px rgba(178,58,99,0.14) !important; }
+        .cat-chip { transition: all 0.15s ease; }
+        .cat-chip:hover { transform: translateY(-1px); }
+        input:focus { outline: none; }
+        .bookmark-btn:hover { transform: scale(1.15); }
+      `}</style>
+
+      {/* 헤더 */}
+      <header style={{ position: "sticky", top: 0, zIndex: 10, background: "rgba(251,246,255,0.92)", backdropFilter: "blur(8px)", borderBottom: "2px dashed #E3D6F5" }}>
+        <div style={{ maxWidth: 1080, margin: "0 auto", padding: "22px 24px 18px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+            <div style={{ width: 52, height: 52, borderRadius: 18, background: "#FFE1EC", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <FlaskMascot size={30} />
+            </div>
+            <div>
+              <h1 style={{ fontFamily: "'Baloo 2', sans-serif", fontWeight: 800, fontSize: 26, margin: 0, color: "#B23A63", lineHeight: 1.15 }}>
+                화학물질 안전관리
+              </h1>
+              <p style={{ margin: "2px 0 0", fontSize: 13, color: "#8B7B9E", fontWeight: 600 }}>
+                위험도 · 보관법 · 응급처치까지 한눈에 살펴봐요 <Sparkles size={13} style={{ display: "inline", verticalAlign: -2 }} />
+              </p>
+            </div>
+          </div>
+
+          <div style={{ position: "relative" }}>
+            <Search size={16} color="#B49CCB" style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)" }} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="화학물질명 또는 CAS 번호로 검색해보세요 (예: 톨루엔, 7664-93-9)"
+              style={{
+                width: "100%", padding: "12px 16px 12px 40px", borderRadius: 16,
+                border: "2px solid #E3D6F5", background: "#FFFFFF", color: "#4A3F55", fontSize: 14, fontWeight: 600,
+              }}
+            />
+          </div>
+
+          <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap", alignItems: "center" }}>
+            {CATEGORIES.map((c) => (
+              <button key={c.id} onClick={() => setActiveCat(c.id)} className="cat-chip"
+                style={{
+                  padding: "7px 14px", borderRadius: 999, fontSize: 12.5, fontWeight: 700,
+                  border: `2px solid ${activeCat === c.id ? "#B23A63" : "#E3D6F5"}`,
+                  background: activeCat === c.id ? "#FFD3E0" : "#FFFFFF",
+                  color: activeCat === c.id ? "#8A1F3D" : "#8B7B9E",
+                  cursor: "pointer",
+                }}>
+                {c.label}
+              </button>
+            ))}
+            <button onClick={() => setShowBookmarksOnly((v) => !v)} className="cat-chip"
+              style={{
+                marginLeft: "auto", display: "flex", alignItems: "center", gap: 5,
+                padding: "7px 14px", borderRadius: 999, fontSize: 12.5, fontWeight: 700,
+                border: `2px solid ${showBookmarksOnly ? "#B23A63" : "#E3D6F5"}`,
+                background: showBookmarksOnly ? "#FFD3E0" : "#FFFFFF",
+                color: showBookmarksOnly ? "#8A1F3D" : "#8B7B9E",
+                cursor: "pointer",
+              }}>
+              {showBookmarksOnly ? <BookmarkCheck size={13} /> : <Bookmark size={13} />}
+              내가 저장한 것 ({bookmarks.size})
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* 본문 */}
+      <main style={{ maxWidth: 1080, margin: "0 auto", padding: "24px 24px 60px" }}>
+        <p style={{ fontSize: 12.5, color: "#A594B8", fontWeight: 600, margin: "0 0 14px" }}>
+          총 {filtered.length}종의 화학물질이 있어요
+        </p>
+        {filtered.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "70px 0", color: "#A594B8" }}>
+            <TestTube2 size={30} style={{ marginBottom: 10, opacity: 0.6 }} />
+            <p style={{ fontSize: 14, fontWeight: 600 }}>
+              {showBookmarksOnly ? "아직 저장한 화학물질이 없어요." : "검색 결과가 없어요."}
+            </p>
+          </div>
+        ) : (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 16 }}>
+            {filtered.map((c) => (
+              <div key={c.id} className="chem-card" onClick={() => setSelected(c)}
+                style={{
+                  background: "#FFFFFF", border: "2px solid #F1E7FA", borderRadius: 20,
+                  padding: 16, cursor: "pointer", display: "flex", flexDirection: "column", gap: 12,
+                  boxShadow: "0 4px 14px rgba(178,58,99,0.06)",
+                }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                  <HazardBadge nfpa={c.nfpa} size={54} />
+                  <button onClick={(e) => { e.stopPropagation(); toggleBookmark(c.id); }} className="bookmark-btn"
+                    style={{ background: "none", border: "none", cursor: "pointer", color: bookmarks.has(c.id) ? "#FF7FA6" : "#D6C7E8", padding: 4 }}
+                    aria-label="즐겨찾기">
+                    {bookmarks.has(c.id) ? <BookmarkCheck size={19} /> : <Bookmark size={19} />}
+                  </button>
+                </div>
+                <div>
+                  <h3 style={{ margin: "0 0 2px", fontSize: 17, fontWeight: 700, fontFamily: "'Baloo 2', sans-serif", color: "#4A3F55" }}>{c.nameKr}</h3>
+                  <p style={{ margin: 0, fontSize: 11.5, color: "#A594B8", fontWeight: 600 }}>{c.nameEn} · CAS {c.cas}</p>
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, color: "#7A6A8F", lineHeight: 1.55, flex: 1 }}>{c.summary}</p>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {c.categories.map((cat) => <CategoryBadge key={cat} catId={cat} />)}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+
+      {/* 상세 패널 */}
+      {selected && (
+        <div onClick={() => setSelected(null)}
+          style={{ position: "fixed", inset: 0, background: "rgba(90,60,110,0.35)", display: "flex", justifyContent: "flex-end", zIndex: 50 }}>
+          <div onClick={(e) => e.stopPropagation()}
+            style={{ width: "min(480px, 100%)", height: "100%", background: "#FFFBFF", borderLeft: "3px solid #F1E7FA", overflowY: "auto", padding: "26px 24px 60px", borderTopLeftRadius: 24, borderBottomLeftRadius: 24 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
+              <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                <HazardBadge nfpa={selected.nfpa} size={64} />
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 21, fontWeight: 700, fontFamily: "'Baloo 2', sans-serif", color: "#4A3F55" }}>{selected.nameKr}</h2>
+                  <p style={{ margin: "3px 0 0", fontSize: 12, color: "#A594B8", fontWeight: 600 }}>{selected.nameEn} · CAS {selected.cas}</p>
+                </div>
+              </div>
+              <button onClick={() => setSelected(null)}
+                style={{ background: "#F1E7FA", border: "none", borderRadius: 999, color: "#8B7B9E", cursor: "pointer", padding: 7 }}
+                aria-label="닫기">
+                <X size={17} />
+              </button>
+            </div>
+
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 18 }}>
+              {selected.categories.map((cat) => <CategoryBadge key={cat} catId={cat} />)}
+            </div>
+
+            <p style={{ fontSize: 13.5, color: "#5C4E6E", lineHeight: 1.65, marginBottom: 18, fontWeight: 600 }}>{selected.summary}</p>
+
+            <div style={{
+              display: "flex", alignItems: "center", gap: 12, marginBottom: 22,
+              background: "#F7F1FC", border: "2px dashed #E3D6F5", borderRadius: 18, padding: "12px 14px",
+              animation: "pop 0.25s ease",
+            }}>
+              <div style={{ flexShrink: 0 }}>
+                <FlaskMascot size={40} mood={getMood(selected.nfpa.health)} />
+              </div>
+              <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "#7A5C9E", lineHeight: 1.5 }}>
+                {getMascotLine(selected)}
+              </p>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 24 }}>
+              {[
+                { label: "건강", value: selected.nfpa.health, bg: "#FFE1EC", fg: "#8A1F3D" },
+                { label: "인화", value: selected.nfpa.flame, bg: "#E1F1FF", fg: "#1B4E75" },
+                { label: "반응성", value: selected.nfpa.reactivity, bg: "#FFF3D6", fg: "#8A6A00" },
+              ].map((row) => (
+                <div key={row.label} style={{ background: row.bg, borderRadius: 14, padding: "10px 10px", textAlign: "center" }}>
+                  <div style={{ fontSize: 19, fontWeight: 800, fontFamily: "'Baloo 2', sans-serif", color: row.fg }}>
+                    {row.value}<span style={{ fontSize: 11, fontWeight: 600 }}>/4</span>
+                  </div>
+                  <div style={{ color: row.fg, marginTop: 1, fontSize: 11, fontWeight: 700 }}>{row.label}</div>
+                </div>
+              ))}
+            </div>
+
+            <Section icon={Package} title="보관 방법" items={selected.storage} bg="#F1E7FA" fg="#7A5C9E" />
+            <Section icon={ShieldAlert} title="취급 시 주의사항" items={selected.handling} bg="#E1F1FF" fg="#1B4E75" />
+            <Section icon={HeartPulse} title="필요 보호구 (PPE)" items={selected.ppe} bg="#EAFBEA" fg="#3A6B3A" />
+            <Section icon={AlertTriangle} title="응급처치" items={selected.firstAid} bg="#FFE1EC" fg="#8A1F3D" />
+            <Section icon={Ban} title="혼재·접촉 금지 물질" items={selected.incompatible} bg="#FFF3D6" fg="#8A6A00" />
+
+            <div style={{ marginTop: 20, padding: "13px 15px", borderRadius: 16, background: "#F7F1FC", border: "2px dashed #E3D6F5", display: "flex", gap: 8, alignItems: "flex-start" }}>
+              <Info size={14} color="#A594B8" style={{ flexShrink: 0, marginTop: 2 }} />
+              <p style={{ margin: 0, fontSize: 11.5, color: "#8B7B9E", lineHeight: 1.6, fontWeight: 600 }}>
+                본 정보는 일반적인 안전 참고용이에요. 실제 취급 시에는 반드시 최신 물질안전보건자료(MSDS)와 사업장 안전보건관리 규정을 함께 확인해주세요.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Section({ icon: Icon, title, items, bg, fg }) {
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 8 }}>
+        <div style={{ width: 22, height: 22, borderRadius: 8, background: bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <Icon size={12.5} color={fg} strokeWidth={2.5} />
+        </div>
+        <h4 style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "#4A3F55", fontFamily: "'Baloo 2', sans-serif" }}>{title}</h4>
+      </div>
+      <ul style={{ margin: 0, paddingLeft: 6, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
+        {items.map((it, i) => (
+          <li key={i} style={{ fontSize: 12.5, color: "#6B5C7E", lineHeight: 1.55, fontWeight: 600, paddingLeft: 14, position: "relative" }}>
+            <span style={{ position: "absolute", left: 0, color: fg }}>•</span>
+            {it}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<ChemicalSafetyApp />);
+</script>
+</body>
+</html>
